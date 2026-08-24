@@ -1,0 +1,18 @@
+[project]
+name = "demo-vibecoding"
+version = "0.1.0"
+description = "A local project familiarization assistant built with Python, MCP, loop practice, and skills."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp[cli]>=1.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
