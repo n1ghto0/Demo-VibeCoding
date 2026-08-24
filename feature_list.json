@@ -1,6 +1,6 @@
 {
   "project": "Demo-VibeCoding",
-  "current_focus": "agent-harness",
+  "current_focus": "directory-cleanup",
   "features": [
     {
       "id": "project-familiarization-assistant",
@@ -31,10 +31,20 @@
       "verification": [
         "./init.sh"
       ]
+    },
+    {
+      "id": "directory-cleanup",
+      "title": "Root directory cleanup and handoff state",
+      "status": "done",
+      "description": "Move deliverable reference documents into docs/, keep root focused on source folders and necessary Markdown/state files, and add a session handoff file.",
+      "verification": [
+        "./init.sh",
+        "git status --short --branch"
+      ]
     }
   ],
   "definition_of_done": [
-    "Required files are present: AGENTS.md, feature_list.json, init.sh, codex-progress.md.",
+    "Required files are present: AGENTS.md, feature_list.json, init.sh, codex-progress.md, session-handoff.md.",
     "init.sh runs dependency sync, tests, CLI report generation, MCP smoke check, and git status.",
     "codex-progress.md records session actions, verification evidence, known gaps, and next steps."
   ]

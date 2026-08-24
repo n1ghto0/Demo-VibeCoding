@@ -12,6 +12,7 @@ from project_explorer.core import scan_project as scan
 
 
 PROJECT_PATH_SCHEMA: dict[str, Any] = {
+    # MCP 工具统一只接收一个 project_path，权限边界由核心扫描函数继续校验。
     "type": "object",
     "properties": {
         "project_path": {
@@ -24,32 +25,35 @@ PROJECT_PATH_SCHEMA: dict[str, Any] = {
 }
 
 async def list_tools() -> list[types.Tool]:
+    # 录制时可运行 smoke check，证明 MCP Server 暴露了任务书要求的三个工具。
     return [
         types.Tool(
             name="scan_project",
             description="Scan a user-specified project directory and return basic project information.",
-            inputSchema=PROJECT_PATH_SCHEMA,
+            input_schema=PROJECT_PATH_SCHEMA,
         ),
         types.Tool(
             name="find_project_docs",
             description="Find README files, dependency files, documents, and test directories.",
-            inputSchema=PROJECT_PATH_SCHEMA,
+            input_schema=PROJECT_PATH_SCHEMA,
         ),
         types.Tool(
             name="generate_project_summary",
             description="Generate a Markdown project overview without writing files.",
-            inputSchema=PROJECT_PATH_SCHEMA,
+            input_schema=PROJECT_PATH_SCHEMA,
         ),
     ]
 
 
-async def call_tool(name: str, arguments: dict[str, Any]) -> list[types.TextContent]:
+async def call_tool(name: str, arguments: dict[str, Any]) -> list[types.ContentBlock]:
     project_path = str(arguments.get("project_path", ""))
     if name == "scan_project":
+        # MCP 层只做协议适配，实际扫描逻辑复用 project_explorer.core。
         return [_json_response(scan_project(project_path))]
     if name == "find_project_docs":
         return [_json_response(find_project_docs(project_path))]
     if name == "generate_project_summary":
+        # 报告工具返回 Markdown 字符串，不直接写文件，降低远程调用的写入风险。
         return [types.TextContent(type="text", text=generate_project_summary(project_path))]
     raise ValueError(f"Unknown tool: {name}")
 
@@ -64,6 +68,7 @@ async def _on_call_tool(_ctx: Any, params: Any) -> types.CallToolResult:
 
 
 app = Server(
+    # low-level Server 回调写法适配当前安装的 mcp 2.0.0。
     "Project Familiarization Assistant",
     on_list_tools=_on_list_tools,
     on_call_tool=_on_call_tool,
@@ -71,6 +76,7 @@ app = Server(
 
 
 def scan_project(project_path: str) -> dict[str, Any]:
+    # dataclass 结果转换成 JSON 友好的 dict，方便 MCP 客户端展示。
     result = scan(project_path)
     return {
         "project_name": result.project_name,
@@ -102,6 +108,7 @@ def _json_response(payload: dict[str, Any]) -> types.TextContent:
 
 
 async def run() -> None:
+    # stdio 模式用于 uv run python mcp_server.py 或 MCP 客户端启动。
     async with stdio_server() as (read_stream, write_stream):
         await app.run(read_stream, write_stream, app.create_initialization_options())
 

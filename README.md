@@ -11,7 +11,8 @@
 | Git | `git --version` | `git version 2.54.0` |
 | Python | `uv run python --version` | `Python 3.11.15` |
 | uv | `uv --version` | `uv 0.11.14` |
-| Codex | `codex --version` | `codex-cli 0.149.0` |
+| VS Code | `code --version` | `1.134.0` |
+| Codex | `codex --version` | `codex-cli 0.149.1` |
 
 不要把个人密钥、Token、账号密码或本地虚拟环境提交到仓库。
 
@@ -43,7 +44,7 @@ uv run python main.py --project /path/to/project --output project-summary.md
 uv run pytest
 ```
 
-当前测试覆盖文件统计、排除目录、文档查找、技术栈推断、报告章节校验、非法路径、越界符号链接和 Loop 失败场景。
+当前 11 条测试覆盖文件统计、排除目录、文档查找、技术栈推断、报告章节校验、非法路径、越界符号链接、Loop 失败场景、MCP 工具输出和 MCP schema 序列化。
 
 ## MCP Server
 
@@ -69,22 +70,33 @@ MCP Server 暴露三个工具：
 
 ```text
 .
+├── docs/
+│   ├── concepts.md
+│   ├── project-notes.md
+│   ├── vibe-coding-notes.md
+│   ├── VibeCoding实践任务.md
+│   └── 刘远帅-Demo-VibeCoding-演示视频.mp4
 ├── main.py
 ├── mcp_server.py
 ├── project_explorer/
 │   ├── __init__.py
 │   └── core.py
 ├── tests/
+│   ├── test_mcp_server.py
 │   └── test_project_explorer.py
+├── AGENTS.md
 ├── README.md
 ├── SKILL.md
-├── concepts.md
-├── project-notes.md
-├── vibe-coding-notes.md
+├── codex-progress.md
+├── feature_list.json
+├── init.sh
+├── session-handoff.md
 └── project-summary.md
 ```
 
 入口是 `main.py`。核心逻辑在 `project_explorer/core.py`，MCP 包装层在 `mcp_server.py`，测试在 `tests/`。
+
+任务交付说明集中在 `docs/`：概念研究见 `docs/concepts.md`，项目过程见 `docs/project-notes.md`，AI 协作记录见 `docs/vibe-coding-notes.md`，原始任务书见 `docs/VibeCoding实践任务.md`。根目录保留运行入口、harness 状态和必要说明文件。
 
 ## 数据流
 
@@ -100,7 +112,8 @@ CLI 读取 `--project` 和 `--output` 参数，调用 `run_analysis_loop()`。Lo
 ## 演示脚本提纲
 
 1. 展示 README 中的环境版本和安装命令。
-2. 运行 `uv run pytest`，说明 8 条自动化测试覆盖点。
+2. 运行 `uv run pytest`，说明 11 条自动化测试覆盖点。
 3. 运行 `uv run python main.py --project . --output project-summary.md`。
 4. 打开 `project-summary.md`，说明项目名称、文件统计、文档、依赖、测试和技术栈推断。
 5. 说明 MCP 三个工具、Loop 最大 5 步停止条件和 `SKILL.md` 的用途。
+6. 演示视频文件位于 `docs/刘远帅-Demo-VibeCoding-演示视频.mp4`，时长约 4 分 56 秒。

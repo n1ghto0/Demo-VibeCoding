@@ -16,7 +16,7 @@
 - `tests/test_project_explorer.py`：自动化测试。
 - `README.md`：安装、启动、使用、测试和 MCP 说明。
 - `SKILL.md`：快速熟悉新项目的方法说明。
-- `concepts.md`：MCP、Agent Loop、Skills 和 Vibe Coding 概念说明。
+- `docs/concepts.md`：MCP、Agent Loop、Skills 和 Vibe Coding 概念说明。
 
 ## 启动方式
 

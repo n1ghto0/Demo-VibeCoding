@@ -7,6 +7,7 @@ from typing import Iterable
 
 
 EXCLUDED_DIRS = {
+    # 录制时重点说明：这些目录是依赖、缓存或构建产物，不应计入项目源码扫描。
     ".git",
     ".venv",
     "node_modules",
@@ -72,6 +73,7 @@ class LoopResult:
 
 
 def resolve_project_root(project_path: str | Path) -> Path:
+    # 所有扫描都先统一解析根目录，非法路径会进入明确的失败分支。
     root = Path(project_path).expanduser()
     if not root.exists():
         raise ProjectAccessError(f"Project path does not exist: {root}")
@@ -81,6 +83,7 @@ def resolve_project_root(project_path: str | Path) -> Path:
 
 
 def is_within_root(path: Path, root: Path) -> bool:
+    # 安全边界：符号链接解析后必须仍在用户指定项目目录内。
     try:
         path.resolve().relative_to(root)
     except ValueError:
@@ -105,6 +108,7 @@ def iter_project_files(project_path: str | Path) -> tuple[list[Path], list[str]]
             if entry.is_dir() and entry.name in EXCLUDED_DIRS:
                 continue
             if entry.is_symlink() and not is_within_root(entry, root):
+                # 发现越界链接时只记录警告，不跟随读取，避免访问授权目录外文件。
                 warnings.append(f"Skipped symlink outside project: {rel}")
                 continue
             if entry.is_dir():
@@ -118,6 +122,7 @@ def iter_project_files(project_path: str | Path) -> tuple[list[Path], list[str]]
 
 
 def scan_project(project_path: str | Path) -> ProjectScanResult:
+    # 基础扫描功能：项目名、文件数量、文件类型统计和技术栈线索都从这里产生。
     root = resolve_project_root(project_path)
     files, warnings = iter_project_files(root)
     file_types = Counter(_file_extension(path) for path in files)
@@ -135,6 +140,7 @@ def scan_project(project_path: str | Path) -> ProjectScanResult:
 
 
 def find_project_docs(project_path: str | Path) -> ProjectDocsResult:
+    # 文档发现功能：对应任务书要求的 README、依赖文件和测试目录查找。
     root = resolve_project_root(project_path)
     files, warnings = iter_project_files(root)
     readmes: list[str] = []
@@ -166,6 +172,7 @@ def find_project_docs(project_path: str | Path) -> ProjectDocsResult:
 
 
 def infer_likely_stack(files: Iterable[Path], docs: ProjectDocsResult) -> list[str]:
+    # 技术栈推断只基于常见文件名和后缀，是线索判断，不替代人工确认。
     names = {path.name for path in files}
     suffixes = {path.suffix.lower() for path in files}
     stack: list[str] = []
@@ -189,6 +196,7 @@ def infer_likely_stack(files: Iterable[Path], docs: ProjectDocsResult) -> list[s
 
 
 def generate_project_summary(project_path: str | Path) -> str:
+    # 把扫描结果整理成 Markdown，这也是 CLI 最终写入 project-summary.md 的内容。
     scan = scan_project(project_path)
     docs = find_project_docs(project_path)
 
@@ -224,15 +232,18 @@ def generate_project_summary(project_path: str | Path) -> str:
 
 
 def validate_report(report: str) -> list[str]:
+    # 报告校验保证输出包含验收需要的固定章节。
     return [section for section in REQUIRED_REPORT_SECTIONS if section not in report]
 
 
 def run_analysis_loop(project_path: str | Path, output_path: str | Path, max_steps: int = 5) -> LoopResult:
+    # Agent Loop 实践：每推进一个阶段就增加步数，最多 5 步，避免无限循环。
     steps = 0
     try:
         steps += 1
         scan = scan_project(project_path)
         if scan.file_count == 0:
+            # 明确失败条件：项目目录存在，但没有可读文件。
             return LoopResult("failed", "No readable files found in project.", steps)
 
         steps += 1
@@ -240,6 +251,7 @@ def run_analysis_loop(project_path: str | Path, output_path: str | Path, max_ste
 
         steps += 1
         if not docs.readmes or not docs.dependency_files or not docs.test_directories:
+            # 信息不完整时补查一次，模拟“观察结果后继续执行”的 Loop 过程。
             docs = find_project_docs(project_path)
 
         steps += 1
@@ -248,6 +260,7 @@ def run_analysis_loop(project_path: str | Path, output_path: str | Path, max_ste
         steps += 1
         missing = validate_report(report)
         if missing:
+            # 报告缺少必要章节时失败，避免输出看似成功但内容不完整的文件。
             return LoopResult("failed", f"Report missing required sections: {', '.join(missing)}", steps)
         if steps > max_steps:
             return LoopResult("timeout", f"Analysis exceeded {max_steps} steps.", steps)
@@ -255,6 +268,7 @@ def run_analysis_loop(project_path: str | Path, output_path: str | Path, max_ste
         output = Path(output_path)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(report, encoding="utf-8")
+        # 明确完成条件：报告已生成并通过章节校验。
         return LoopResult("completed", "Project summary generated.", steps, str(output))
     except (OSError, ProjectAccessError) as exc:
         return LoopResult("failed", str(exc), max(steps, 1))

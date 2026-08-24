@@ -22,6 +22,16 @@ async def test_mcp_server_lists_three_project_tools() -> None:
 
 
 @pytest.mark.anyio
+async def test_mcp_tool_schemas_serialize_with_protocol_field_name() -> None:
+    tools = await mcp_server.list_tools()
+
+    for tool in tools:
+        dumped = tool.model_dump(by_alias=True)
+        assert "inputSchema" in dumped
+        assert dumped["inputSchema"]["properties"]["project_path"]["type"] == "string"
+
+
+@pytest.mark.anyio
 async def test_mcp_generate_project_summary_returns_markdown(tmp_path: Path) -> None:
     write_file(tmp_path / "README.md", "# Demo")
     write_file(tmp_path / "pyproject.toml", "[project]\nname='demo'")

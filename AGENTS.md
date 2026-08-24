@@ -6,8 +6,9 @@ This repository is a Python Vibe Coding practice project. Agents must treat the 
 
 1. Read `codex-progress.md`.
 2. Read `feature_list.json`.
-3. Read `README.md` for project commands and architecture.
-4. Run `git status --short --branch` before making changes.
+3. Read `session-handoff.md` if present.
+4. Read `README.md` for project commands and architecture.
+5. Run `git status --short --branch` before making changes.
 
 ## Scope Rules
 
@@ -38,6 +39,6 @@ git status --short --branch
 ## End Of Session
 
 1. Update `codex-progress.md` with what changed, verification evidence, known gaps, and next steps.
-2. Update `feature_list.json` if feature status changed.
-3. Leave `git status --short --branch` clean when changes are committed, or clearly document uncommitted files.
-
+2. Update `session-handoff.md` with active focus, touched files, blockers, and next step.
+3. Update `feature_list.json` if feature status changed.
+4. Leave `git status --short --branch` clean when changes are committed, or clearly document uncommitted files.
