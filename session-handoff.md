@@ -2,7 +2,7 @@
 
 ## Active Focus
 
-- Current feature: `directory-cleanup` completed; final video added and local-only recording guide excluded from commit.
+- Current feature: final deliverables committed and pushed.
 - Goal: keep the root directory focused on source folders and necessary Markdown/state files while preserving all Vibe Coding deliverables and recording guidance.
 
 ## Touched Files
@@ -55,12 +55,14 @@
   - Duration is about 4 minutes 56 seconds.
   - Size is about 15 MB, under GitHub's normal file-size limit.
   - `docs/video-recording-guide.txt` was moved to `/private/tmp/Demo-VibeCoding-video-recording-guide.txt` and is excluded from commit.
+- Git delivery:
+  - Commit `ab9e618 chore: finalize vibe coding deliverables` was pushed to `origin/main`.
 
 ## Known Gaps
 
 - Full MCP Inspector validation remains manual via `uv run mcp dev mcp_server.py`.
-- Current changes are ready for final verification, commit, and push.
+- No known required task deliverable is missing.
 
 ## Next Step
 
-Review, commit, and push final deliverables while excluding `docs/video-recording-guide.txt`.
+Submit the pushed repository URL for review, or run MCP Inspector manually if a reviewer asks for interactive MCP evidence.
