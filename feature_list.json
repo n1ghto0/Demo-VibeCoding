@@ -1,0 +1,41 @@
+{
+  "project": "Demo-VibeCoding",
+  "current_focus": "agent-harness",
+  "features": [
+    {
+      "id": "project-familiarization-assistant",
+      "title": "Local project familiarization assistant",
+      "status": "done",
+      "description": "Python CLI scans a local project, excludes generated directories, finds docs/dependencies/tests, infers stack, runs a bounded loop, and generates project-summary.md.",
+      "verification": [
+        "uv run pytest",
+        "uv run python main.py --project . --output project-summary.md",
+        "MCP smoke check lists scan_project, find_project_docs, generate_project_summary"
+      ]
+    },
+    {
+      "id": "mcp-practice",
+      "title": "Minimal MCP server",
+      "status": "done",
+      "description": "mcp_server.py exposes scan_project, find_project_docs, and generate_project_summary through the installed MCP v2 low-level Server API.",
+      "verification": [
+        "tests/test_mcp_server.py",
+        "uv run python -c \"import mcp_server; import asyncio; print([tool.name for tool in asyncio.run(mcp_server.list_tools())])\""
+      ]
+    },
+    {
+      "id": "agent-harness",
+      "title": "Repository harness for reliable agent sessions",
+      "status": "done",
+      "description": "Add root instructions, persistent progress state, feature tracking, and a verification script so future sessions can resume safely.",
+      "verification": [
+        "./init.sh"
+      ]
+    }
+  ],
+  "definition_of_done": [
+    "Required files are present: AGENTS.md, feature_list.json, init.sh, codex-progress.md.",
+    "init.sh runs dependency sync, tests, CLI report generation, MCP smoke check, and git status.",
+    "codex-progress.md records session actions, verification evidence, known gaps, and next steps."
+  ]
+}
