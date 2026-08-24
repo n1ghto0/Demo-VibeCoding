@@ -1,0 +1,2 @@
+"""Project familiarization assistant package."""
+
