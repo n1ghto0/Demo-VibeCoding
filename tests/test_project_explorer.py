@@ -62,7 +62,7 @@ def test_scan_project_infers_python_and_pytest_stack(tmp_path: Path) -> None:
 
 
 def test_generate_project_summary_contains_required_markdown_sections(tmp_path: Path) -> None:
-    # 报告必须包含固定章节，避免生成一个格式不完整的 project-summary.md。
+    # 报告必须包含固定中文章节，避免生成一个格式不完整的 project-summary.md。
     write_file(tmp_path / "README.md", "# Demo")
     write_file(tmp_path / "pyproject.toml", "[project]\nname='demo'")
     write_file(tmp_path / "src" / "app.py", "print('demo')")
@@ -73,6 +73,19 @@ def test_generate_project_summary_contains_required_markdown_sections(tmp_path: 
     assert missing == []
     for section in REQUIRED_REPORT_SECTIONS:
         assert section in report
+
+
+def test_generate_project_summary_includes_simplified_chinese_notes(tmp_path: Path) -> None:
+    # 验收要求报告有效且便于中文说明，这里验证报告包含简体中文注释。
+    write_file(tmp_path / "README.md", "# Demo")
+    write_file(tmp_path / "pyproject.toml", "[project]\nname='demo'")
+    write_file(tmp_path / "tests" / "test_demo.py", "def test_demo(): pass")
+
+    report = generate_project_summary(tmp_path)
+
+    assert "# 项目概览报告" in report
+    assert "> 说明：文件统计已跳过依赖、缓存和构建产物目录。" in report
+    assert "> 说明：技术栈判断基于文件名、依赖文件和测试目录推断，仍需人工确认。" in report
 
 
 def test_scan_project_rejects_missing_project_path(tmp_path: Path) -> None:

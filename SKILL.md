@@ -13,7 +13,8 @@
 5. 查找项目入口，例如 `main.py`、`app.py`、`package.json` scripts 或框架配置。
 6. 运行安全的只读检查命令，例如目录列表、测试发现或版本检查。
 7. 生成一份 Markdown 项目概览，并标明不确定信息。
-8. 对照实际文件复核报告，修正明显错误。
+8. 如果项目提供 MCP Server，实际调用项目分析工具，而不是只检查工具名称。
+9. 对照实际文件复核报告，修正明显错误。
 
 ## 优先检查的文件
 
@@ -37,6 +38,9 @@ git status --short --branch
 uv run python --version
 uv run pytest
 uv run python main.py --project . --output project-summary.md
+uv run python -c "import asyncio, mcp_server; print(asyncio.run(mcp_server.call_tool('scan_project', {'project_path': '.'}))[0].text[:500])"
+uv run python -c "import asyncio, mcp_server; print(asyncio.run(mcp_server.call_tool('find_project_docs', {'project_path': '.'}))[0].text[:500])"
+uv run python -c "import asyncio, mcp_server; print(asyncio.run(mcp_server.call_tool('generate_project_summary', {'project_path': '.'}))[0].text[:500])"
 ```
 
 ## 安全限制
@@ -45,6 +49,7 @@ uv run python main.py --project . --output project-summary.md
 - 不输出密钥、Token、账号凭据或私有配置内容。
 - 不扫描 `.git`、`node_modules`、`dist`、`build`、`.venv` 等目录。
 - 符号链接解析后如果指向项目目录外，必须跳过。
+- MCP 工具只应接收项目目录参数，不应暴露任意文件读取参数。
 - 不执行会修改业务数据、删除文件或上传内容的命令。
 
 ## 完成标准
@@ -53,4 +58,5 @@ uv run python main.py --project . --output project-summary.md
 - 能列出 README、依赖文件、测试目录和主要技术栈线索。
 - 能生成 Markdown 概览报告。
 - 能说明报告中哪些判断来自文件名推断，哪些仍需人工确认。
+- 如果存在 MCP Server，能证明工具被实际调用并说明授权目录边界。
 - 自动化测试通过，且报告不包含敏感信息。

@@ -46,9 +46,9 @@ async def list_tools() -> list[types.Tool]:
 
 
 async def call_tool(name: str, arguments: dict[str, Any]) -> list[types.ContentBlock]:
-    project_path = str(arguments.get("project_path", ""))
+    project_path = _require_project_path(arguments)
     if name == "scan_project":
-        # MCP 层只做协议适配，实际扫描逻辑复用 project_explorer.core。
+        # MCP 工具入口只接受 project_path，避免变成任意文件读取接口。
         return [_json_response(scan_project(project_path))]
     if name == "find_project_docs":
         return [_json_response(find_project_docs(project_path))]
@@ -101,6 +101,16 @@ def find_project_docs(project_path: str) -> dict[str, Any]:
 
 def generate_project_summary(project_path: str) -> str:
     return build_summary(project_path)
+
+
+def _require_project_path(arguments: dict[str, Any]) -> str:
+    extra_keys = set(arguments) - {"project_path"}
+    if extra_keys:
+        raise ValueError("Only project_path is allowed for MCP project tools.")
+    project_path = arguments.get("project_path")
+    if not isinstance(project_path, str) or not project_path.strip():
+        raise ValueError("project_path is required for MCP project tools.")
+    return project_path
 
 
 def _json_response(payload: dict[str, Any]) -> types.TextContent:

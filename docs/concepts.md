@@ -2,7 +2,7 @@
 
 ## MCP
 
-MCP 是 Model Context Protocol，可以理解为 Agent 连接外部工具和数据源的一套统一协议。没有 MCP 时，每个工具都可能有自己的接入方式、参数格式和返回结构，Agent 很难稳定发现和调用。使用 MCP 后，工具可以像标准接口一样暴露给 Agent，例如本项目中的 MCP Server 提供 `scan_project`、`find_project_docs` 和 `generate_project_summary` 三个工具。Agent 不需要直接知道扫描逻辑细节，只要按照工具说明传入项目目录，就能拿到结构化结果。它的价值在于把“能做什么、需要什么参数、返回什么结果”固定下来，让工具调用更可控，也方便限制权限，例如只允许读取用户指定目录，避免越界访问。
+MCP 是 Model Context Protocol，可以理解为 Agent 连接外部工具和数据源的一套统一协议。没有 MCP 时，每个工具都可能有自己的接入方式、参数格式和返回结构，Agent 很难稳定发现和调用。使用 MCP 后，工具可以像标准接口一样暴露给 Agent，例如本项目中的 MCP Server 提供 `scan_project`、`find_project_docs` 和 `generate_project_summary` 三个工具。演示时不只检查工具名称，还会通过 MCP 调用入口实际调用三个工具。它的价值在于把“能做什么、需要什么参数、返回什么结果”固定下来，让工具调用更可控，也方便限制权限，例如三个工具都只接收 `project_path`，不暴露任意文件读取参数，避免越界访问。
 
 ## Agent Loop
 

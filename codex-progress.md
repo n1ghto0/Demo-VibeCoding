@@ -5,8 +5,8 @@
 - Repository: `Demo-VibeCoding`
 - Remote: `https://github.com/n1ghto0/Demo-VibeCoding.git`
 - Branch: `main`
-- Last pushed commit: `ab9e618 chore: finalize vibe coding deliverables`
-- Current focus: final deliverables committed and pushed.
+- Last pushed commit: `3c12ece docs: update final delivery status`
+- Current focus: final package cleanup, upload-ready README, compressed updated demo video, verification, commit, and push.
 
 ## What This Session Completed
 
@@ -291,11 +291,214 @@ uv run python -c "import mcp_server; import asyncio; print([tool.name for tool i
 ['scan_project', 'find_project_docs', 'generate_project_summary']
 ```
 
+## Simplified Chinese Report Notes
+
+This session rechecked the acceptance criteria in `docs/VibeCoding实践任务.md` and updated the generated project report so it is easier to present in Simplified Chinese:
+
+- Changed `project_explorer/core.py` report headings from English to Simplified Chinese.
+- Added `> 说明：...` notes to each generated report section.
+- Updated report validation constants so the Loop verifies the Chinese report sections.
+- Added a regression test for Simplified Chinese report notes.
+- Updated the MCP Markdown test to expect Chinese report output.
+- Regenerated `project-summary.md`.
+- Updated `README.md` test count from 11 to 12.
+- Updated `feature_list.json` with the `chinese-report-notes` completed feature.
+
+Verification evidence:
+
+```text
+uv run pytest tests/test_project_explorer.py::test_generate_project_summary_includes_simplified_chinese_notes -q
+1 passed
+
+uv run pytest -q
+12 passed
+
+./init.sh
+uv sync: completed
+pytest: 12 passed in 0.22s
+CLI report: Project summary generated.
+MCP smoke check: ['scan_project', 'find_project_docs', 'generate_project_summary']
+git status at verification time:
+ M README.md
+ M codex-progress.md
+ M feature_list.json
+ M project-summary.md
+ M project_explorer/core.py
+ M session-handoff.md
+ M tests/test_mcp_server.py
+ M tests/test_project_explorer.py
+?? docs/daily-work-report.txt
+?? photo-debug/
+```
+
+## MCP Tool Invocation And Boundary Alignment
+
+This session rechecked the MCP practice requirement in `docs/VibeCoding实践任务.md`: the three capabilities must be packaged as a minimal MCP Server, and the tools may only read the user-specified project directory.
+
+Changes made:
+
+- Added MCP-layer tests that actually call all three tools through `mcp_server.call_tool()`: `scan_project`, `find_project_docs`, and `generate_project_summary`.
+- Added MCP-layer parameter boundary tests:
+  - Reject arguments other than `project_path`.
+  - Reject missing or blank `project_path`.
+- Added an MCP-layer symlink safety test that calls `scan_project` through the MCP tool entrypoint and verifies outside-project links are skipped.
+- Updated `mcp_server.py` so `call_tool()` validates its arguments before dispatch.
+- Updated `init.sh` from a name-only MCP smoke check to an MCP tool invocation check that lists tools and calls all three tool handlers.
+- Updated `README.md` and `feature_list.json` to reflect 16 tests and the stronger MCP boundary evidence.
+
+Verification evidence:
+
+```text
+uv run pytest tests/test_mcp_server.py -q
+7 passed
+
+uv run pytest -q
+16 passed
+
+./init.sh
+uv sync: completed
+pytest: 16 passed in 0.30s
+CLI report: Project summary generated.
+MCP tool invocation check:
+- tools: ['scan_project', 'find_project_docs', 'generate_project_summary']
+- scan_project returned project JSON
+- find_project_docs returned docs/dependencies/tests JSON
+- generate_project_summary returned Chinese Markdown
+git status at verification time:
+ M README.md
+ M codex-progress.md
+ M feature_list.json
+ M init.sh
+ M mcp_server.py
+ M project-summary.md
+ M project_explorer/core.py
+ M session-handoff.md
+ M tests/test_mcp_server.py
+ M tests/test_project_explorer.py
+?? docs/daily-work-report.txt
+?? photo-debug/
+```
+
+## Project-Wide Delivery Alignment
+
+This session synchronized the surrounding project documentation so the repository reads as a coherent final deliverable instead of isolated implementation files.
+
+Files aligned:
+
+- `README.md`: added MCP tool invocation commands, security boundary details, and an acceptance-criteria mapping table.
+- `docs/project-notes.md`: documented the Chinese report update, MCP invocation evidence, and MCP boundary corrections.
+- `docs/vibe-coding-notes.md`: recorded the later review findings and developer fixes for report language and MCP validation depth.
+- `docs/concepts.md`: updated the MCP explanation to emphasize actual tool invocation and `project_path` boundary control.
+- `SKILL.md`: added MCP invocation checks, MCP parameter safety, and MCP completion evidence.
+- `docs/daily-work-report.txt`: updated the work report to 16 tests, Chinese report output, and MCP tool invocation evidence.
+- `feature_list.json` and `session-handoff.md`: updated active focus, feature status, and current verification language.
+
+Verification evidence:
+
+```text
+rg -n "12 条|12 passed|11 条|11 passed|MCP smoke check|smoke check|MCP Tool 列表检查" README.md docs SKILL.md feature_list.json session-handoff.md
+no matches
+
+./init.sh
+uv sync: completed
+pytest: 16 passed in 0.30s
+CLI report: Project summary generated.
+MCP tool invocation check:
+- tools: ['scan_project', 'find_project_docs', 'generate_project_summary']
+- scan_project returned project JSON
+- find_project_docs returned docs/dependencies/tests JSON
+- generate_project_summary returned Chinese Markdown
+git status at verification time:
+ M README.md
+ M SKILL.md
+ M codex-progress.md
+ M docs/concepts.md
+ M docs/project-notes.md
+ M docs/vibe-coding-notes.md
+ M feature_list.json
+ M init.sh
+ M mcp_server.py
+ M project-summary.md
+ M project_explorer/core.py
+ M session-handoff.md
+ M tests/test_mcp_server.py
+ M tests/test_project_explorer.py
+?? docs/daily-work-report.txt
+?? photo-debug/
+```
+
+## Final Package Cleanup
+
+This session prepared the repository for upload and remote submission.
+
+Requirement checklist rechecked from the task document before deletion:
+
+- Keep: source code, README, project notes, concept notes, SKILL.md, Vibe Coding notes, generated `project-summary.md`, automated tests, Git commit history, and a 3-5 minute demo video.
+- Remove from final package: original task document, daily work report, debug screenshots, local caches, `.DS_Store`, and other process-only artifacts.
+
+Files removed:
+
+- `docs/VibeCoding实践任务.md`
+- `docs/daily-work-report.txt`
+- `photo-debug/`
+- `.pytest_cache/`
+- `__pycache__/`
+- `project_explorer/__pycache__/`
+- `tests/__pycache__/`
+- `.DS_Store`
+
+Video update:
+
+- Previous committed video `docs/刘远帅-Demo-VibeCoding-演示视频.mp4` was replaced by the user's updated video.
+- Updated final filename: `docs/刘远帅-Demo-VibeCoding-演示视频-第一周-825.mp4`.
+- Original updated upload was about 413 MB, too large for normal GitHub push.
+- Compressed final video with ffmpeg to H.264/AAC, 1280x832, about 3 minutes 51 seconds, about 8 MB.
+
+README update:
+
+- Removed references to deleted process files.
+- Added clear delivery file path table.
+- Added full verification command and packaging note.
+- Updated demo video filename, duration, and size.
+
+Verification evidence:
+
+```text
+./init.sh
+uv sync: completed
+pytest: 16 passed
+CLI report: Project summary generated.
+MCP tool invocation check:
+- tools: ['scan_project', 'find_project_docs', 'generate_project_summary']
+- scan_project returned project JSON with file_count 22
+- find_project_docs returned docs/dependencies/tests JSON
+- generate_project_summary returned Chinese Markdown with file_count 22
+git status at verification time:
+ M README.md
+ M SKILL.md
+ M codex-progress.md
+ D docs/VibeCoding实践任务.md
+ M docs/concepts.md
+ M docs/project-notes.md
+ M docs/vibe-coding-notes.md
+ D docs/刘远帅-Demo-VibeCoding-演示视频.mp4
+ M feature_list.json
+ M init.sh
+ M mcp_server.py
+ M project-summary.md
+ M project_explorer/core.py
+ M session-handoff.md
+ M tests/test_mcp_server.py
+ M tests/test_project_explorer.py
+?? docs/刘远帅-Demo-VibeCoding-演示视频-第一周-825.mp4
+```
+
 ## Known Gaps
 
 - `uv sync` and `uv run` may need network/cache access on a fresh machine.
-- MCP validation currently uses a smoke check and tests for local functions; full MCP Inspector manual validation can still be done with `uv run mcp dev mcp_server.py`.
+- `init.sh` now performs a local MCP tool invocation check; full MCP Inspector manual validation can still be done with `uv run mcp dev mcp_server.py`.
 - No local `pyright` or `basedpyright` command is installed, so editor diagnostics are verified by matching Pylance's reported constructor field names plus runtime/compile/test checks.
+- `docs/daily-work-report.txt` and `photo-debug/` are untracked local files and are included in the regenerated scanner file count until excluded or committed.
 
 ## Next Steps
 

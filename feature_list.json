@@ -1,6 +1,6 @@
 {
   "project": "Demo-VibeCoding",
-  "current_focus": "directory-cleanup",
+  "current_focus": "final-package-cleanup",
   "features": [
     {
       "id": "project-familiarization-assistant",
@@ -10,7 +10,7 @@
       "verification": [
         "uv run pytest",
         "uv run python main.py --project . --output project-summary.md",
-        "MCP smoke check lists scan_project, find_project_docs, generate_project_summary"
+        "MCP tool invocation check calls scan_project, find_project_docs, generate_project_summary"
       ]
     },
     {
@@ -20,7 +20,7 @@
       "description": "mcp_server.py exposes scan_project, find_project_docs, and generate_project_summary through the installed MCP v2 low-level Server API.",
       "verification": [
         "tests/test_mcp_server.py",
-        "uv run python -c \"import mcp_server; import asyncio; print([tool.name for tool in asyncio.run(mcp_server.list_tools())])\""
+        "./init.sh MCP tool invocation check"
       ]
     },
     {
@@ -41,11 +41,54 @@
         "./init.sh",
         "git status --short --branch"
       ]
+    },
+    {
+      "id": "chinese-report-notes",
+      "title": "Simplified Chinese project summary report",
+      "status": "done",
+      "description": "Generate project-summary.md with Simplified Chinese headings and explanatory notes so the report is easier to present against the acceptance criteria.",
+      "verification": [
+        "uv run pytest tests/test_project_explorer.py::test_generate_project_summary_includes_simplified_chinese_notes -q",
+        "uv run pytest -q",
+        "./init.sh"
+      ]
+    },
+    {
+      "id": "mcp-tool-boundary",
+      "title": "MCP tool invocation and authorization boundary",
+      "status": "done",
+      "description": "Verify the MCP layer by actually calling all three tools, rejecting arguments other than project_path, requiring a non-empty project_path, and testing outside-project symlink skipping through the MCP tool entrypoint.",
+      "verification": [
+        "uv run pytest tests/test_mcp_server.py -q",
+        "uv run pytest -q",
+        "./init.sh"
+      ]
+    },
+    {
+      "id": "project-delivery-alignment",
+      "title": "Final documentation and harness alignment",
+      "status": "done",
+      "description": "Synchronize README, project notes, Vibe Coding notes, concepts, Skill, progress, and handoff files so the repository tells one coherent acceptance-story around Chinese reports, MCP invocation, safety boundaries, tests, and verification.",
+      "verification": [
+        "stale wording scan over README, docs, SKILL, and session handoff",
+        "./init.sh"
+      ]
+    },
+    {
+      "id": "final-package-cleanup",
+      "title": "Final package cleanup and upload-ready video",
+      "status": "done",
+      "description": "Remove process-only files and debug assets, keep required deliverables, replace the demo video with the updated compressed MP4, regenerate the project summary, and prepare the repository for commit and remote push.",
+      "verification": [
+        "./init.sh",
+        "git status --short --branch",
+        "ffprobe demo video duration and size"
+      ]
     }
   ],
   "definition_of_done": [
     "Required files are present: AGENTS.md, feature_list.json, init.sh, codex-progress.md, session-handoff.md.",
-    "init.sh runs dependency sync, tests, CLI report generation, MCP smoke check, and git status.",
+    "init.sh runs dependency sync, tests, CLI report generation, MCP tool invocation check, and git status.",
     "codex-progress.md records session actions, verification evidence, known gaps, and next steps."
   ]
 }

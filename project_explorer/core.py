@@ -30,14 +30,14 @@ DEPENDENCY_FILES = {
 TEST_DIR_NAMES = {"tests", "test", "__tests__"}
 
 REQUIRED_REPORT_SECTIONS = [
-    "# Project Summary",
-    "## Project",
-    "## File Statistics",
-    "## Documentation",
-    "## Dependencies",
-    "## Tests",
-    "## Likely Stack",
-    "## Warnings",
+    "# 项目概览报告",
+    "## 项目信息",
+    "## 文件类型统计",
+    "## 文档线索",
+    "## 依赖文件",
+    "## 测试目录",
+    "## 可能的技术栈",
+    "## 警告信息",
 ]
 
 
@@ -202,29 +202,36 @@ def generate_project_summary(project_path: str | Path) -> str:
 
     return "\n".join(
         [
-            "# Project Summary",
+            "# 项目概览报告",
             "",
-            "## Project",
-            f"- Name: {scan.project_name}",
-            f"- Root: {scan.root_path}",
-            f"- File count: {scan.file_count}",
+            "## 项目信息",
+            "> 说明：以下信息来自用户指定的项目目录，用于快速确认扫描对象。",
+            f"- 项目名称：{scan.project_name}",
+            f"- 项目根目录：{scan.root_path}",
+            f"- 文件数量：{scan.file_count}",
             "",
-            "## File Statistics",
+            "## 文件类型统计",
+            "> 说明：文件统计已跳过依赖、缓存和构建产物目录。",
             *_format_mapping(scan.file_types),
             "",
-            "## Documentation",
+            "## 文档线索",
+            "> 说明：优先展示 README；如果没有 README，则展示可识别的 Markdown、RST 或 TXT 文档。",
             *_format_list(docs.readmes or docs.documents),
             "",
-            "## Dependencies",
+            "## 依赖文件",
+            "> 说明：依赖文件用于判断安装方式和项目技术栈。",
             *_format_list(docs.dependency_files),
             "",
-            "## Tests",
+            "## 测试目录",
+            "> 说明：测试目录用于判断项目是否具备自动化验证入口。",
             *_format_list(docs.test_directories),
             "",
-            "## Likely Stack",
+            "## 可能的技术栈",
+            "> 说明：技术栈判断基于文件名、依赖文件和测试目录推断，仍需人工确认。",
             *_format_list(scan.likely_stack),
             "",
-            "## Warnings",
+            "## 警告信息",
+            "> 说明：这里记录无法读取目录或跳过越界符号链接等安全边界情况。",
             *_format_list(scan.warnings or docs.warnings),
             "",
         ]
@@ -305,11 +312,11 @@ def _safe_directories(root: Path, warnings: list[str]) -> list[Path]:
 def _format_list(items: Iterable[str]) -> list[str]:
     values = list(items)
     if not values:
-        return ["- None found"]
+        return ["- 未发现"]
     return [f"- {item}" for item in values]
 
 
 def _format_mapping(items: dict[str, int]) -> list[str]:
     if not items:
-        return ["- None found"]
+        return ["- 未发现"]
     return [f"- {key}: {value}" for key, value in items.items()]
